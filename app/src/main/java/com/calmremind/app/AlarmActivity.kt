@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,12 +21,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,8 +75,9 @@ class AlarmActivity : ComponentActivity() {
                             AlarmService.done(this, r.id, slot)
                             finish()
                         },
-                        onSnooze = {
-                            AlarmService.snooze(this, r.id, slot)
+                        onSnooze = { minutes ->
+                            Store.get(this).setLastSnooze(minutes)
+                            AlarmService.snooze(this, r.id, slot, minutes)
                             finish()
                         },
                         onStop = {
@@ -129,7 +134,7 @@ private fun AlarmScreen(
     reminder: Reminder,
     slot: Long,
     onDone: () -> Unit,
-    onSnooze: () -> Unit,
+    onSnooze: (Int) -> Unit,
     onStop: () -> Unit
 ) {
     val minute = if (slot != 0L) {
@@ -186,11 +191,34 @@ private fun AlarmScreen(
         ) { Text("✓  Done", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
 
         Spacer(Modifier.height(12.dp))
+        val context = androidx.compose.ui.platform.LocalContext.current
+        var snoozeMinutes by remember { mutableStateOf(Store.get(context).lastSnooze()) }
+        var menuOpen by remember { mutableStateOf(false) }
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { menuOpen = true },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(20.dp)
+            ) { Text("Snooze time: $snoozeMinutes min  ▾", fontSize = 16.sp) }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                listOf(10, 20, 30, 40, 60).forEach { m ->
+                    DropdownMenuItem(
+                        text = { Text("$m min", fontSize = 18.sp) },
+                        onClick = {
+                            snoozeMinutes = m
+                            menuOpen = false
+                        }
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
         FilledTonalButton(
-            onClick = onSnooze,
+            onClick = { onSnooze(snoozeMinutes) },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(20.dp)
-        ) { Text("Snooze ${Notifier.SNOOZE_MINUTES} min", fontSize = 18.sp) }
+        ) { Text("Snooze $snoozeMinutes min", fontSize = 18.sp) }
 
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
