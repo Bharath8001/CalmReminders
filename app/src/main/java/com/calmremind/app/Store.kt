@@ -52,6 +52,14 @@ class Store private constructor(context: Context) {
 
     fun get(id: Int): Reminder? = loadReminders().firstOrNull { it.id == id }
 
+    // ---------- Snooze ----------
+
+    fun lastSnooze(): Int = prefs.getInt("last_snooze", Notifier.SNOOZE_MINUTES)
+
+    fun setLastSnooze(minutes: Int) {
+        prefs.edit().putInt("last_snooze", minutes).apply()
+    }
+
     // ---------- History ----------
 
     @Synchronized
