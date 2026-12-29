@@ -107,7 +107,7 @@ class AlarmService : Service() {
             b.setContentIntent(open)
             b.setFullScreenIntent(open, true)
             b.addAction(0, "✓ Done", Notifier.actionIntent(this, Notifier.ACTION_DONE, r.id, slot, 1))
-            b.addAction(0, "Snooze ${Notifier.SNOOZE_MINUTES} min", Notifier.actionIntent(this, Notifier.ACTION_SNOOZE, r.id, slot, 2))
+            b.addAction(0, "Snooze ${Store.get(this).lastSnooze()} min", Notifier.actionIntent(this, Notifier.ACTION_SNOOZE, r.id, slot, 2))
             b.addAction(0, "Stop", Notifier.actionIntent(this, Notifier.ACTION_STOP, r.id, slot, 3))
         }
         return b.build()
@@ -270,8 +270,8 @@ class AlarmService : Service() {
             stop(ctx)
         }
 
-        fun snooze(ctx: Context, id: Int, slot: Long) {
-            Alarms.scheduleSnooze(ctx, id, slot, Notifier.SNOOZE_MINUTES)
+        fun snooze(ctx: Context, id: Int, slot: Long, minutes: Int = Store.get(ctx).lastSnooze()) {
+            Alarms.scheduleSnooze(ctx, id, slot, minutes)
             clearNotifications(ctx, id)
             stop(ctx)
         }
