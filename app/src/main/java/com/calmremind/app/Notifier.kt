@@ -97,7 +97,7 @@ object Notifier {
             .setAutoCancel(true)
             .setContentIntent(openApp)
             .addAction(0, "✓ Done", actionIntent(ctx, ACTION_DONE, r.id, slot, 1))
-            .addAction(0, "Snooze $SNOOZE_MINUTES min", actionIntent(ctx, ACTION_SNOOZE, r.id, slot, 2))
+            .addAction(0, "Snooze ${Store.get(ctx).lastSnooze()} min", actionIntent(ctx, ACTION_SNOOZE, r.id, slot, 2))
             .build()
 
         try {
